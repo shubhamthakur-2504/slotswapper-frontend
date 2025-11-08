@@ -62,7 +62,7 @@ export default function EventCard({ event }) {
                                     <MoreVertical className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
+                            <DropdownMenuContent align="end" className={'backdrop-blur-md'}>
                                 {!isComplete && (
                                     <DropdownMenuItem onClick={() => setIsEditOpen(true)} className="hover:cursor-pointer hover:bg-zinc-900">
                                         <Pencil className="mr-2 h-4 w-4" />

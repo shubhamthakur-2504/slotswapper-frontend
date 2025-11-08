@@ -50,7 +50,7 @@ export default function Navbar() {
                     <div className="flex items-center gap-8">
                         <Link href="/dashboard" className="flex items-center gap-2">
                             <Calendar className="h-6 w-6" />
-                            <span className="text-xl font-bold">CalendarSwap</span>
+                            <span className="text-xl font-bold">SlotSwapper</span>
                         </Link>
 
                         <div className="hidden md:flex items-center gap-1">
@@ -59,10 +59,10 @@ export default function Navbar() {
                                     key={item.href}
                                     href={item.href}
                                     className={cn(
-                                        'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+                                        'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ',
                                         pathname === item.href
                                             ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground hover:bg-yellow-50 hover:text-zinc-800'
                                     )}
                                 >
                                     <item.icon className="h-4 w-4" />
@@ -77,13 +77,13 @@ export default function Navbar() {
                             <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="flex items-center gap-2">
                                     <User className="h-4 w-4" />
-                                    <span className="hidden md:inline">{user?.username || 'User'}</span>
+                                    <span className="hidden md:inline">{user?.userName || 'User'}</span>
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-56">
                                 <DropdownMenuLabel>
                                     <div className="flex flex-col space-y-1">
-                                        <p className="text-sm font-medium">{user?.username}</p>
+                                        <p className="text-sm font-medium">{user?.userName}</p>
                                         <p className="text-xs text-muted-foreground">{user?.email}</p>
                                     </div>
                                 </DropdownMenuLabel>

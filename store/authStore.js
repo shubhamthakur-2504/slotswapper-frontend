@@ -10,7 +10,7 @@ export const useAuthStore = create((set) => ({
 
   login: async (credentials) => {
     const data = await authApi.login(credentials)
-    set({ user: data.user, isAuthenticated: true })
+    set({ user: data.data.logedInUser, isAuthenticated: true })
     return data
   },
 
@@ -27,7 +27,7 @@ export const useAuthStore = create((set) => ({
   checkAuth: async () => {
     try {
       const data = await authApi.getUser()
-      set({ user: data.user, isAuthenticated: true, isLoading: false })
+      set({ user: data.data, isAuthenticated: true, isLoading: false })
     } catch (error) {
       set({ user: null, isAuthenticated: false, isLoading: false })
     }
