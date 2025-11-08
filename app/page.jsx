@@ -7,7 +7,11 @@ import { Loader2 } from 'lucide-react'
 
 export default function Home() {
   const router = useRouter()
-  const { isAuthenticated, isLoading } = useAuthStore()
+  const { isAuthenticated, isLoading, checkAuth } = useAuthStore()
+
+  useEffect(() => {
+    checkAuth() 
+  }, [checkAuth])
 
   useEffect(() => {
     if (!isLoading) {
