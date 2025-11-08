@@ -24,7 +24,7 @@ export default function LoginPage() {
                             <Calendar className="h-8 w-8 text-primary-foreground" />
                         </div>
                     </div>
-                    <h1 className="text-3xl font-bold">CalendarSwap</h1>
+                    <h1 className="text-3xl font-bold">SlotSwapper</h1>
                     <p className="text-muted-foreground mt-2">
                         Manage and swap your calendar events with ease
                     </p>
