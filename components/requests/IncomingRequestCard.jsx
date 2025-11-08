@@ -10,18 +10,41 @@ import { useSwapRequests } from '@/hooks/useEvents'
 export default function IncomingRequestCard({ request }) {
     const { responseSwap } = useSwapRequests()
 
+    const pending = request.status === 'PENDING'
     const handleAccept = async () => {
         await responseSwap.mutateAsync({
             swapId: request._id,
-            response: 'accepted',
+            accept: 'true',
         })
     }
 
     const handleReject = async () => {
         await responseSwap.mutateAsync({
             swapId: request._id,
-            response: 'rejected',
+            accept: 'false',
         })
+    }
+
+    const getStatusVariant = () => {
+        switch (request.status) {
+            case 'ACCEPTED':
+                return 'success'
+            case 'REJECTED':
+                return 'destructive'
+            default:
+                return 'secondary'
+        }
+    }
+
+    const getStatusColor = () => {
+        switch (request.status) {
+            case 'ACCEPTED':
+                return 'bg-green-500 hover:bg-green-600'
+            case 'REJECTED':
+                return ''
+            default:
+                return 'bg-yellow-500 hover:bg-yellow-600'
+        }
     }
 
     return (
@@ -29,13 +52,13 @@ export default function IncomingRequestCard({ request }) {
             <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                     <CardTitle className="text-lg">Swap Request</CardTitle>
-                    <Badge variant="outline">{request.status}</Badge>
+                    <Badge variant={getStatusVariant()} className={getStatusColor()}>{request.status}</Badge>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <User className="h-4 w-4" />
-                    <span>From: <span className="font-medium text-foreground">{request.requester?.username}</span></span>
+                    <span>From: <span className="font-medium text-foreground">{request.requester?.userName}</span></span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -43,14 +66,14 @@ export default function IncomingRequestCard({ request }) {
                     <div className="space-y-2 p-3 bg-muted rounded-lg">
                         <p className="text-xs font-semibold text-muted-foreground uppercase">They Want</p>
                         <div className="space-y-1">
-                            <p className="font-medium text-sm">{request.requestedSlot?.title}</p>
+                            <p className="font-medium text-sm">{request.theirSlot?.title}</p>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Calendar className="h-3 w-3" />
-                                {formatDate(request.requestedSlot?.startTime)}
+                                {formatDate(request.theirSlot?.viewStartTime)}
                             </div>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Clock className="h-3 w-3" />
-                                {formatTime(request.requestedSlot?.startTime)} - {formatTime(request.requestedSlot?.endTime)}
+                                {formatTime(request.theirSlot?.viewStartTime)} - {formatTime(request.theirSlot?.viewEndTime)}
                             </div>
                         </div>
                     </div>
@@ -59,45 +82,47 @@ export default function IncomingRequestCard({ request }) {
                     <div className="space-y-2 p-3 bg-muted rounded-lg">
                         <p className="text-xs font-semibold text-muted-foreground uppercase">They Offer</p>
                         <div className="space-y-1">
-                            <p className="font-medium text-sm">{request.offeredSlot?.title}</p>
+                            <p className="font-medium text-sm">{request.mySlot?.title}</p>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Calendar className="h-3 w-3" />
-                                {formatDate(request.offeredSlot?.startTime)}
+                                {formatDate(request.mySlot?.viewStartTime)}
                             </div>
                             <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Clock className="h-3 w-3" />
-                                {formatTime(request.offeredSlot?.startTime)} - {formatTime(request.offeredSlot?.endTime)}
+                                {formatTime(request.mySlot?.viewStartTime)} - {formatTime(request.mySlot?.viewEndTime)}
                             </div>
                         </div>
                     </div>
                 </div>
-
-                {request.offeredSlot?.description && (
-                    <div className="text-sm text-muted-foreground">
-                        <p className="font-medium mb-1">Description:</p>
-                        <p>{request.offeredSlot.description}</p>
-                    </div>
-                )}
             </CardContent>
-            <CardFooter className="gap-2">
-                <Button
-                    onClick={handleReject}
-                    variant="outline"
-                    className="flex-1 gap-2 text-red-600 hover:text-red-700"
-                    disabled={responseSwap.isPending}
-                >
-                    <X className="h-4 w-4" />
-                    Reject
-                </Button>
-                <Button
-                    onClick={handleAccept}
-                    className="flex-1 gap-2 bg-green-600 hover:bg-green-700"
-                    disabled={responseSwap.isPending}
-                >
-                    <Check className="h-4 w-4" />
-                    Accept
-                </Button>
-            </CardFooter>
+            {
+                pending && pending ? (
+                    <CardFooter className="gap-2">
+                        <Button
+                            onClick={handleReject}
+                            variant="outline"
+                            className="flex-1 gap-2 text-red-600 hover:bg-red-700 hover:text-white"
+                            disabled={responseSwap.isPending}
+                        >
+                            <X className="h-4 w-4" />
+                            Reject
+                        </Button>
+                        <Button
+                            onClick={handleAccept}
+                            variant={'outline'}
+                            className="flex-1 gap-2 text-green-600 hover:bg-green-700 hover:text-white"
+                            disabled={responseSwap.isPending}
+                        >
+                            <Check className="h-4 w-4" />
+                            Accept
+                        </Button>
+                    </CardFooter>
+                ) : (
+                    <CardFooter className="gap-2">
+                        <p>You have {request.status === 'ACCEPTED' ? 'accepted' : 'rejected'} this request</p>
+                    </CardFooter>
+                )
+            }
         </Card>
     )
 }
