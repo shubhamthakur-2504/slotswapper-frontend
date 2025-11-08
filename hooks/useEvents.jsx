@@ -10,6 +10,15 @@ export function useEvents() {
     const { data: events = [], isLoading } = useQuery({
         queryKey: ['events'],
         queryFn: eventApi.getEvents,
+        select: (data) => {
+            if (!data) return []
+            return data.map(event => ({
+                ...event,
+                viewStartTime: new Date(event.startTime),
+                viewEndTime: new Date(event.endTime)
+            }))
+        },
+        refetchOnWindowFocus: false,
     })
 
     const createEvent = useMutation({
@@ -102,6 +111,8 @@ export function useSwappableSlots() {
     const { data: slots = [], isLoading } = useQuery({
         queryKey: ['swappable-slots'],
         queryFn: swapApi.getSwappableSlots,
+        select: (data) => data.map(slot => ({ ...slot, viewStartTime: new Date(slot.startTime), viewEndTime: new Date(slot.endTime) })),
+        refetchOnWindowFocus: false,
     })
 
     return { slots, isLoading }
@@ -127,12 +138,12 @@ export function useSwapRequests() {
     })
 
     const responseSwap = useMutation({
-        mutationFn: ({ swapId, response }) => swapApi.responseSwap(swapId, response),
+        mutationFn: ({ swapId, accept }) => swapApi.responseSwap(swapId, {accept:accept}),
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries(['events'])
             queryClient.invalidateQueries(['swappable-slots'])
             toast.success('Success', {
-                description: `Swap request ${variables.response === 'accepted' ? 'accepted' : 'rejected'}`,
+                description: `Swap request ${variables.accept === 'true' ? 'accepted' : 'rejected'}`,
             })
         },
         onError: (error) => {
@@ -146,4 +157,59 @@ export function useSwapRequests() {
         requestSwap,
         responseSwap,
     }
+}
+
+export function useIncomingSwaps() {
+    const { data: swaps = [], isLoading } = useQuery({
+        queryKey: ['incoming-swaps'],
+        queryFn: swapApi.getIncomingSwaps,
+        select: (data) => {
+            if (!Array.isArray(data)) return []
+
+            return data.map(swap => ({
+                ...swap,
+                mySlot: {
+                    ...swap.mySlot,
+                    viewStartTime: new Date(swap.mySlot.startTime),
+                    viewEndTime: new Date(swap.mySlot.endTime)
+                },
+                
+                theirSlot: {
+                    ...swap.theirSlot,
+                    viewStartTime: new Date(swap.theirSlot.startTime),
+                    viewEndTime: new Date(swap.theirSlot.endTime)
+                }
+            }))
+        },
+        refetchOnWindowFocus: false,
+    })
+
+    return { swaps, isLoading }
+}
+
+export function useOutgoingSwaps() {
+    const { data: swaps = [], isLoading } = useQuery({
+        queryKey: ['outgoing-swaps'],
+        queryFn: swapApi.getOutgoingSwaps,
+        select: (data) => {
+            if (!Array.isArray(data)) return []
+
+            return data.map(swap => ({
+                ...swap,
+                mySlot: {
+                    ...swap.mySlot,
+                    viewStartTime: new Date(swap.mySlot.startTime),
+                    viewEndTime: new Date(swap.mySlot.endTime)
+                },
+
+                theirSlot: {
+                    ...swap.theirSlot,
+                    viewStartTime: new Date(swap.theirSlot.startTime),
+                    viewEndTime: new Date(swap.theirSlot.endTime)
+                }
+            }))
+        },
+        refetchOnWindowFocus: false,
+    })
+    return { swaps, isLoading }
 }
