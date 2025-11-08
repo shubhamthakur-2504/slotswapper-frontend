@@ -36,7 +36,7 @@ export default function RegisterForm() {
 
         try {
             await register({
-                username: formData.username,
+                userName: formData.username,
                 email: formData.email,
                 password: formData.password,
             })
@@ -110,9 +110,9 @@ export default function RegisterForm() {
                         />
                     </div>
                 </CardContent>
-                <CardFooter className="flex flex-col space-y-4">
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <CardFooter className="flex flex-col space-y-4 mt-4">
+                    <Button type="submit" className="w-full hover:bg-yellow-50 hover:text-zinc-800" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin " />}
                         Create Account
                     </Button>
                     <p className="text-sm text-center text-muted-foreground">
