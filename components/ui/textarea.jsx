@@ -1,11 +1,11 @@
 import * as React from "react"
-
+import { forwardRef } from "react"
 import { cn } from "@/lib/utils"
 
-function Textarea({
+const Textarea = forwardRef(({
   className,
   ...props
-}) {
+}, ref)  => {
   return (
     <textarea
       data-slot="textarea"
@@ -16,6 +16,7 @@ function Textarea({
       ref={ref}
       {...props} />
   );
-}
+})
+Textarea.displayName = "Textarea"
 
 export { Textarea }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
@@ -12,7 +12,6 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import {
     Select,
     SelectContent,
@@ -27,7 +26,6 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
     const { updateEvent } = useEvents()
     const [formData, setFormData] = useState({
         title: '',
-        description: '',
         startTime: '',
         endTime: '',
         status: 'BUSY',
@@ -37,18 +35,26 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
         if (event) {
             setFormData({
                 title: event.title || '',
-                description: event.description || '',
-                startTime: event.startTime ? new Date(event.startTime).toISOString().slice(0, 16) : '',
-                endTime: event.endTime ? new Date(event.endTime).toISOString().slice(0, 16) : '',
+                startTime: event.startTime ? new Date(event.startTime) : '',
+                endTime: event.endTime ? new Date(event.endTime) : '',
                 status: event.status || 'BUSY',
             })
         }
     }, [event])
+     const inputRefStart = useRef(null)
+        const inputRefEnd = useRef(null)
+        const handleInputClick = (inputRef) => {
+        if (inputRef.current) {
+          inputRef.current.showPicker() 
+        }
+      }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
 
         try {
+            formData.startTime = new Date(formData.startTime).toISOString()
+            formData.endTime = new Date(formData.endTime).toISOString()
             await updateEvent.mutateAsync({
                 eventId: event._id,
                 data: formData,
@@ -61,7 +67,7 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[500px] backdrop-blur-md">
                 <DialogHeader>
                     <DialogTitle>Edit Event</DialogTitle>
                     <DialogDescription>
@@ -80,16 +86,6 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
                                 required
                             />
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-description">Description</Label>
-                            <Textarea
-                                id="edit-description"
-                                value={formData.description}
-                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                placeholder="Discuss Q4 goals..."
-                                rows={3}
-                            />
-                        </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="edit-startTime">Start Time *</Label>
@@ -98,6 +94,8 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
                                     type="datetime-local"
                                     value={formData.startTime}
                                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                                    ref={inputRefStart}
+                                    onClick={() => handleInputClick(inputRefStart)}
                                     required
                                 />
                             </div>
@@ -108,6 +106,8 @@ export default function EditEventDialog({ event, open, onOpenChange }) {
                                     type="datetime-local"
                                     value={formData.endTime}
                                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                                    ref={inputRefEnd}
+                                    onClick={() => handleInputClick(inputRefEnd)}
                                     required
                                 />
                             </div>

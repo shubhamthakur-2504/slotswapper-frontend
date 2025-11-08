@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import {
     Select,
     SelectContent,
@@ -29,21 +28,29 @@ export default function CreateEventDialog() {
     const [open, setOpen] = useState(false)
     const [formData, setFormData] = useState({
         title: '',
-        description: '',
         startTime: '',
         endTime: '',
         status: 'BUSY',
     })
 
+    const inputRefStart = useRef(null)
+    const inputRefEnd = useRef(null)
+    const handleInputClick = (inputRef) => {
+    if (inputRef.current) {
+      inputRef.current.showPicker() 
+    }
+  }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
 
         try {
+            formData.startTime = new Date(formData.startTime).toISOString()
+            formData.endTime = new Date(formData.endTime).toISOString()
             await createEvent.mutateAsync(formData)
             setOpen(false)
             setFormData({
                 title: '',
-                description: '',
                 startTime: '',
                 endTime: '',
                 status: 'BUSY',
@@ -56,12 +63,12 @@ export default function CreateEventDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="gap-2">
+                <Button className="gap-2 hover:cursor-pointer hover:bg-yellow-50 hover:text-zinc-800">
                     <Plus className="h-4 w-4" />
                     Create Event
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-[500px] backdrop-blur-md">
                 <DialogHeader>
                     <DialogTitle>Create New Event</DialogTitle>
                     <DialogDescription>
@@ -80,16 +87,6 @@ export default function CreateEventDialog() {
                                 required
                             />
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="description">Description</Label>
-                            <Textarea
-                                id="description"
-                                value={formData.description}
-                                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                placeholder="Discuss Q4 goals..."
-                                rows={3}
-                            />
-                        </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="startTime">Start Time *</Label>
@@ -98,6 +95,8 @@ export default function CreateEventDialog() {
                                     type="datetime-local"
                                     value={formData.startTime}
                                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                                    ref={inputRefStart}
+                                    onClick={() => handleInputClick(inputRefStart)}
                                     required
                                 />
                             </div>
@@ -108,6 +107,8 @@ export default function CreateEventDialog() {
                                     type="datetime-local"
                                     value={formData.endTime}
                                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                                    ref={inputRefEnd}
+                                    onClick={() => handleInputClick(inputRefEnd)}
                                     required
                                 />
                             </div>
@@ -129,10 +130,10 @@ export default function CreateEventDialog() {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                        <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={createEvent.isPending} className={'hover:bg-red-500  hover:text-white'}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={createEvent.isPending}>
+                        <Button type="submit" disabled={createEvent.isPending} className='hover:bg-green-500 hover:text-zinc-800'>
                             {createEvent.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             Create Event
                         </Button>

@@ -19,9 +19,21 @@ export default function EventCard({ event }) {
     const { enableSwap, disableSwap, deleteEvent } = useEvents()
     const [isEditOpen, setIsEditOpen] = useState(false)
 
-    const isSwappable = event.status === 'SWAPPABLE'
+    const isSwappable = event.status === 'SWAPPABLE' || event.status === 'SWAP_PENDING'
     const isBusy = event.status === 'BUSY'
-
+    const isComplete = event.status === 'COMPLETED'
+    let className = ''
+    let varient = 'default'
+    if (isSwappable){
+        className = 'bg-green-500 hover:bg-green-600 hover:cursor-pointer'
+        varient = 'primary'
+    }else if (isBusy){
+        className = 'bg-yellow-500 hover:bg-yellow-600 hover:cursor-pointer'
+        varient = 'secondary'
+    }else {
+        className = 'bg-red-500 hover:bg-red-600 hover:cursor-pointer'
+        varient = 'destructive'
+    }
     const handleToggleSwap = () => {
         if (isSwappable) {
             disableSwap.mutate(event._id)
@@ -43,40 +55,39 @@ export default function EventCard({ event }) {
                     <div className="flex items-start justify-between">
                         <div className="space-y-1 flex-1">
                             <CardTitle className="text-lg">{event.title}</CardTitle>
-                            {event.description && (
-                                <p className="text-sm text-muted-foreground line-clamp-2">
-                                    {event.description}
-                                </p>
-                            )}
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 hover:cursor-pointer">
                                     <MoreVertical className="h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
-                                    <Pencil className="mr-2 h-4 w-4" />
-                                    Edit
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    onClick={handleToggleSwap}
-                                    className={isSwappable ? 'text-orange-600' : 'text-green-600'}
-                                >
-                                    {isSwappable ? (
-                                        <>
-                                            <X className="mr-2 h-4 w-4" />
-                                            Disable Swap
-                                        </>
-                                    ) : (
-                                        <>
-                                            <ArrowLeftRight className="mr-2 h-4 w-4" />
-                                            Make Swappable
-                                        </>
-                                    )}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={handleDelete} className="text-red-600">
+                                {!isComplete && (
+                                    <DropdownMenuItem onClick={() => setIsEditOpen(true)} className="hover:cursor-pointer hover:bg-zinc-900">
+                                        <Pencil className="mr-2 h-4 w-4" />
+                                        Edit
+                                    </DropdownMenuItem>
+                                )}
+                                {!isComplete && (
+                                    <DropdownMenuItem
+                                        onClick={handleToggleSwap}
+                                        className={isSwappable ? 'text-orange-600 hover:cursor-pointer hover:bg-zinc-900' : 'text-green-600 hover:cursor-pointer hover:bg-zinc-900'}
+                                    >
+                                        {isSwappable ? (
+                                            <>
+                                                <X className="mr-2 h-4 w-4" />
+                                                Disable Swap
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ArrowLeftRight className="mr-2 h-4 w-4" />
+                                                Make Swappable
+                                            </>
+                                        )}
+                                    </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem onClick={handleDelete} className="text-red-600 hover:cursor-pointer hover:bg-zinc-900">
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     Delete
                                 </DropdownMenuItem>
@@ -88,20 +99,20 @@ export default function EventCard({ event }) {
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Calendar className="h-4 w-4" />
-                            <span>{formatDate(event.startTime)}</span>
+                            <span>{formatDate(event.viewStartTime)}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Clock className="h-4 w-4" />
                             <span>
-                                {formatTime(event.startTime)} - {formatTime(event.endTime)}
+                                {formatTime(event.viewStartTime)} - {formatTime(event.viewEndTime)}
                             </span>
                         </div>
                     </div>
                 </CardContent>
                 <CardFooter className="pt-0">
                     <Badge
-                        variant={isSwappable ? 'default' : 'secondary'}
-                        className={isSwappable ? 'bg-green-500 hover:bg-green-600' : ''}
+                        variant={varient}
+                        className={className}
                     >
                         {event.status}
                     </Badge>
