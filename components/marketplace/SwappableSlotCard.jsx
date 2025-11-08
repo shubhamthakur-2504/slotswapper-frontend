@@ -10,7 +10,7 @@ import RequestSwapDialog from '@/components/marketplace/RequestSwapDialog'
 
 export default function SwappableSlotCard({ slot }) {
     const [isDialogOpen, setIsDialogOpen] = useState(false)
-
+    
     return (
         <>
             <Card className="hover:shadow-lg transition-shadow">
@@ -33,7 +33,7 @@ export default function SwappableSlotCard({ slot }) {
                     <div className="space-y-2">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <User className="h-4 w-4" />
-                            <span className="font-medium">{slot.user?.username || 'Unknown User'}</span>
+                            <span className="font-medium">{slot.owner?.userName || 'Unknown User'}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Calendar className="h-4 w-4" />
@@ -50,7 +50,7 @@ export default function SwappableSlotCard({ slot }) {
                 <CardFooter>
                     <Button
                         onClick={() => setIsDialogOpen(true)}
-                        className="w-full gap-2"
+                        className="w-full gap-2 hover:bg-green-500"
                     >
                         <ArrowLeftRight className="h-4 w-4" />
                         Request Swap

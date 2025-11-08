@@ -22,18 +22,18 @@ export default function RequestSwapDialog({ targetSlot, open, onOpenChange }) {
     const { events } = useEvents()
     const { requestSwap } = useSwapRequests()
     const [selectedEventId, setSelectedEventId] = useState('')
-
+    
     const swappableEvents = events.filter(event => event.status === 'SWAPPABLE')
 
     const handleSubmit = async (e) => {
         e.preventDefault()
 
         if (!selectedEventId) return
-
+        
         try {
             await requestSwap.mutateAsync({
-                requestedSlotId: targetSlot._id,
-                offeredSlotId: selectedEventId,
+                eventId: selectedEventId,
+                targetEventId: targetSlot._id,
             })
             onOpenChange(false)
             setSelectedEventId('')
@@ -44,7 +44,7 @@ export default function RequestSwapDialog({ targetSlot, open, onOpenChange }) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto backdrop-blur-md">
                 <DialogHeader>
                     <DialogTitle>Request Swap</DialogTitle>
                     <DialogDescription>
@@ -116,12 +116,13 @@ export default function RequestSwapDialog({ targetSlot, open, onOpenChange }) {
                         </div>
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                            <Button type="button" disabled={requestSwap.isPending} className={'hover:bg-red-500'} variant="outline" onClick={() => onOpenChange(false)}>
                                 Cancel
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={!selectedEventId || requestSwap.isPending}
+                                className={'hover:bg-green-500'}
                             >
                                 {requestSwap.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 Send Request
